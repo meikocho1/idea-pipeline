@@ -1,0 +1,100 @@
+{
+  "name": "idea-pipeline",
+  "displayName": "Idea Pipeline",
+  "description": "Manage ideas from validation to shipping with Go/Kill gates",
+  "version": "0.1.0",
+  "publisher": "meiko",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "idea-pipeline",
+          "title": "Idea Pipeline",
+          "icon": "$(lightbulb)"
+        }
+      ]
+    },
+    "views": {
+      "idea-pipeline": [
+        {
+          "id": "ideaPipelineProjects",
+          "name": "Projects"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "ideaPipeline.newProject",
+        "title": "Idea Pipeline: New Project",
+        "icon": "$(add)"
+      },
+      {
+        "command": "ideaPipeline.openDashboard",
+        "title": "Idea Pipeline: Open Dashboard"
+      },
+      {
+        "command": "ideaPipeline.deleteProject",
+        "title": "Delete Project",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "ideaPipeline.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "ideaPipeline.newProject",
+          "when": "view == ideaPipelineProjects",
+          "group": "navigation"
+        },
+        {
+          "command": "ideaPipeline.refresh",
+          "when": "view == ideaPipelineProjects",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "ideaPipeline.openDashboard",
+          "when": "view == ideaPipelineProjects && viewItem == project",
+          "group": "inline"
+        },
+        {
+          "command": "ideaPipeline.deleteProject",
+          "when": "view == ideaPipelineProjects && viewItem == project"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "build:webview": "node esbuild.js --webview",
+    "test": "vitest run --config vitest.config.mts",
+    "test:watch": "vitest --config vitest.config.mts",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.24.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
