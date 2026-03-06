@@ -11,6 +11,10 @@ $ARGUMENTS
 
 プロジェクトIDまたは名前。空なら一覧から選択。
 
+## Language
+
+`.idea-pipeline/config.json` の `language` に従って対話・出力の言語を切り替える。
+
 ## Pre-check
 
 - `validate.decision` が `"go"` であること確認
@@ -31,6 +35,13 @@ $ARGUMENTS
 | 4 | userFlowDiagram | 主要ユーザーフロー | 1-3個のメインストーリー |
 | 5 | tasks | 実装タスクに分解 | id: task_0001〜, title, done: false。1タスク=1-4h |
 | 6 | timeline | 全体スケジュール | |
+
+## ステークホルダー・クロスチェック
+
+mvpFeatures確定後、`validate.stakeholders` の全参加者について:
+- 各参加者向けの機能がmvpFeaturesに含まれているか確認
+- 特に**収益還元・インセンティブに関する機能**が漏れていないか検証
+- 漏れがあれば「この参加者向けの機能が不足しています」と警告し、追加を提案
 
 ## Style
 

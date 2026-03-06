@@ -11,6 +11,10 @@ $ARGUMENTS
 
 空なら全一覧。IDまたは名前指定で詳細表示。
 
+## Language
+
+`.idea-pipeline/config.json` の `language` に従って対話・出力の言語を切り替える。
+
 ## Instructions
 
 ### 一覧モード（引数なし）
@@ -45,10 +49,22 @@ $ARGUMENTS
 - review: 5フィールド中の入力済み数 / 5
 - 全体: 4フェーズの平均
 
+### spec-kit 連携情報
+
+`build.speckit` が設定されている場合、詳細モードで表示:
+
+```
+spec-kit: /Users/meiko/Documents/Pencraft
+  branch: 001-pencraft-mvp
+  specs:  specs/001-pencraft-mvp/
+```
+
 ### Next Action
 
 現フェーズに応じて案内:
 - validate → `/idea-validate <id>`
+- research → `/idea-research <id>`
 - plan → `/idea-plan <id>`
-- build → タスクを進める
+- build (speckit未設定) → `/idea-spec <id>` でspec-kit連携を開始
+- build (speckit設定済) → `cd <projectDir>` して `/speckit.tasks` → `/speckit.implement`
 - review → `/idea-review <id>`

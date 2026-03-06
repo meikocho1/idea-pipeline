@@ -11,9 +11,14 @@ $ARGUMENTS
 
 プロジェクトIDまたは名前。
 
+## Language
+
+`.idea-pipeline/config.json` の `language` に従って対話・出力の言語を切り替える。
+
 ## Instructions
 
-1. プロジェクトJSON読み込み。全フェーズのサマリー表示
+1. `.idea-pipeline/config.json` を読み、言語設定を確認
+2. プロジェクトJSON読み込み。全フェーズのサマリー表示
 2. 1フィールドずつ対話で埋める
 
 ## 質問フロー

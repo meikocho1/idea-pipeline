@@ -11,16 +11,21 @@ $ARGUMENTS
 
 プロジェクトIDまたは名前。
 
+## Language
+
+`.idea-pipeline/config.json` の `language` に従って対話・出力の言語を切り替える。
+
 ## Instructions
 
-1. プロジェクトJSON読み込み。`currentPhase` を確認
+1. `.idea-pipeline/config.json` を読み、言語設定を確認
+2. プロジェクトJSON読み込み。`currentPhase` を確認
 2. フェーズ別基準でチェック
 3. 結果表示し、ユーザーに最終判断を求める
 4. 判定結果を `decision`, `decisionReason` に保存
 
 ## Gate Criteria
 
-### validate → plan
+### validate → research
 
 | Check | Criteria | Icon |
 |-------|----------|------|
@@ -29,7 +34,20 @@ $ARGUMENTS
 | problem | 入力済み | ✅/❌ |
 | targetUser | 入力済み | ✅/❌ |
 | uniqueValue | 入力済み | ✅/❌ |
+| stakeholders | >= 2名の参加者が定義され、各参加者にincentiveが明記されている。マーケットプレイス/PF型は特に供給側の経済的動機を重点チェック | ✅/❌ |
 | killCriteria | >= 1件 | ✅/❌ |
+
+### research → plan
+
+| Check | Criteria | Icon |
+|-------|----------|------|
+| marketSize | TAM/SAM/SOM いずれか入力済み | ✅/❌ |
+| competitors | >= 2社分析済み | ✅/❌ |
+| demandSignals | 1項目以上入力済み | ✅/❌ |
+| businessModel | revenueModel 入力済み | ✅/❌ |
+| stakeholderIncentives | businessModelが全stakeholder(validate.stakeholders)の収益/価値をカバーしている | ✅/❌ |
+| risks | >= 1件 | ✅/❌ |
+| autoRecommendation | "kill" → Kill推奨 | 💀 |
 
 ### plan → build
 
@@ -66,7 +84,7 @@ $ARGUMENTS
 ## Phase Transition
 
 ```
-validate → plan → build → review → shipped
-   ↓         ↓       ↓       ↓
- killed    killed   killed   killed
+validate → research → plan → build → review → shipped
+   ↓          ↓        ↓       ↓       ↓
+ killed     killed   killed  killed  killed
 ```

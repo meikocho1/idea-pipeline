@@ -10,9 +10,10 @@ A VS Code extension that manages ideas from validation to shipping with Go/Kill 
 
 | Phase | Description | 説明 |
 |-------|-------------|------|
-| **Validate** | Define the problem, target user, unique value, and PCV score | 課題・対象ユーザー・独自価値・PCVスコアを定義 |
+| **Validate** | Define problem, target user, unique value, stakeholders, PCV score | 課題・ユーザー・独自価値・ステークホルダー・PCVスコアを定義 |
+| **Research** | Market size, competitors, demand signals, business model, risks | 市場規模・競合分析・需要シグナル・ビジネスモデル・リスク評価 |
 | **Plan** | MVP features, tech stack, architecture, tasks | MVP機能・技術スタック・アーキテクチャ・タスク定義 |
-| **Build** | Track tasks and issues during development | 開発中のタスク・課題を追跡 |
+| **Build** | Generate spec-kit project, then implement via spec-kit workflow | spec-kitプロジェクト生成→spec-kitフローで実装 |
 | **Review** | Retrospective: what worked, feedback, metrics | 振り返り: 成果・フィードバック・メトリクス |
 
 ### Go/Kill Gates / Go/Kill ゲート
@@ -21,9 +22,10 @@ Each phase has a gate evaluation with objective criteria:
 
 各フェーズには客観的な基準によるゲート評価があります:
 
-- **Validate Gate**: PCV score >= 13/24, problem/target user/unique value required
-- **Plan Gate**: MVP features, tasks, and architecture diagram required
-- **Build Gate**: All tasks must be completed
+- **Validate → Research**: PCV >= 13/24, problem/targetUser/uniqueValue/stakeholders/killCriteria required
+- **Research → Plan**: Market size, competitors >= 2, demand signals, revenue model, risks required
+- **Plan → Build**: MVP features, tasks, architecture diagram required
+- **Build → Review**: All tasks completed
 
 ### PCV Score / PCV スコア
 
@@ -43,35 +45,61 @@ Claude Code のカスタムスラッシュコマンドで、対話しながら�
 | Command | Description | 説明 |
 |---------|-------------|------|
 | `/idea-new` | Create new project | 新規プロジェクト作成 |
-| `/idea-validate` | Fill Validate phase via dialogue | 対話でValidateフェーズを埋める |
-| `/idea-plan` | Fill Plan phase via dialogue | 対話でPlanフェーズを埋める |
+| `/idea-validate` | Fill Validate phase (problem, user, stakeholders, PCV, kill criteria) | 対話でValidateフェーズを埋める |
 | `/idea-gate` | Run Go/Kill gate evaluation | Go/Killゲート判定 |
+| `/idea-research` | Market research, competitor analysis, business model validation | 市場調査・競合分析・ビジネスモデル検証 |
+| `/idea-plan` | Fill Plan phase (MVP features, tech stack, tasks) | 対話でPlanフェーズを埋める |
+| `/idea-spec` | Generate spec-kit project with constitution, spec, plan | spec-kit独立リポジトリを生成 |
 | `/idea-review` | Record retrospective | 振り返りを記録 |
-| `/idea-status` | Show all projects status | 全プロジェクト状況表示 |
-| `/idea-spec` | Generate spec-kit compatible docs | spec-kit互換の仕様書を生成 |
+| `/idea-status` | Show all projects status (with spec-kit project path) | 全プロジェクト状況表示 |
 
 ### Workflow / ワークフロー
 
 ```
 /idea-new "My App"
     ↓
-/idea-validate proj_xxx     ← AI対話で課題・PCV・Kill基準を構造化
+/idea-validate proj_xxx     ← 課題・ユーザー・ステークホルダー・PCV・Kill基準
     ↓
-/idea-gate proj_xxx         ← Go/Kill判定
+/idea-gate proj_xxx         ← validate → research
     ↓
-/idea-plan proj_xxx         ← AI対話でMVP・タスク設計
+/idea-research proj_xxx     ← 市場調査・競合分析・ビジネスモデル検証（WebSearch自動実行）
     ↓
-/idea-gate proj_xxx         ← Go/Kill判定
+/idea-gate proj_xxx         ← research → plan
     ↓
-/idea-spec proj_xxx         ← SPEC.md / PLAN.md / TASKS.md 生成
+/idea-plan proj_xxx         ← MVP機能・技術スタック・タスク設計
     ↓
-spec-kit: /speckit.specify → /speckit.plan → /speckit.tasks → /speckit.implement
+/idea-gate proj_xxx         ← plan → build
+    ↓
+/idea-spec proj_xxx         ← spec-kit独立リポジトリを生成（~/Documents/<name>/）
+    ↓
+cd ~/Documents/<name>/      ← spec-kitプロジェクトに移動
+/speckit.tasks              ← タスク生成
+/speckit.implement          ← 実装開始
 ```
 
 ### spec-kit Integration / spec-kit連携
 
-Go判定後に `/idea-spec` を実行すると、[spec-kit](https://github.com/github/spec-kit) 互換のMarkdownファイルが生成されます。
-そのまま spec-kit の Spec-Driven Development フローに渡して実装を開始できます。
+Plan → Build ゲート通過後に `/idea-spec` を実行すると:
+
+1. **独立リポジトリ**として spec-kit プロジェクトを自動作成（`~/Documents/<name>/`）
+2. idea-pipeline のデータから **constitution.md**（プロジェクト原則）を自動生成
+3. **spec.md**（User Stories / Requirements / Success Criteria）をspec-kit形式で生成
+4. **plan.md**（Technical Context / Project Structure）をspec-kit形式で生成
+5. プロジェクトJSONの `build.speckit.projectDir` に絶対パスを記録し追跡可能に
+
+その後は spec-kit プロジェクトに移動して `/speckit.tasks` → `/speckit.implement` で実装を進めます。
+
+> **前提条件**: [spec-kit](https://github.com/nicholasgriffintn/spec-kit) の `specify` CLI が必要です。
+> `pip install specify-cli` または `pipx install specify-cli` でインストール。
+
+### Stakeholder Incentive Validation / ステークホルダーインセンティブ検証
+
+マーケットプレイス/プラットフォーム型のアイデアでは、全参加者（供給側・需要側・PF運営）に経済的動機があるかをパイプライン全体でチェックします:
+
+- **Validate**: ステークホルダーと各参加者のインセンティブを定義
+- **Gate (validate→research)**: 全参加者にincentiveが明記されているか検証
+- **Research**: ビジネスモデルが全ステークホルダーの収益/価値をカバーしているか検証
+- **Plan**: MVP機能が全参加者向けの機能を含んでいるかクロスチェック
 
 ## Getting Started / はじめに
 
@@ -80,6 +108,8 @@ Go判定後に `/idea-spec` を実行すると、[spec-kit](https://github.com/g
 - VS Code >= 1.85.0
 - Node.js >= 20
 - Yarn
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (for slash commands)
+- [spec-kit](https://github.com/nicholasgriffintn/spec-kit) (optional, for `/idea-spec` integration)
 
 ### Install & Build / インストール & ビルド
 
