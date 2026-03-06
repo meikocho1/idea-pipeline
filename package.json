@@ -4,6 +4,7 @@
   "description": "Manage ideas from validation to shipping with Go/Kill gates",
   "version": "0.1.0",
   "publisher": "meiko",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },
